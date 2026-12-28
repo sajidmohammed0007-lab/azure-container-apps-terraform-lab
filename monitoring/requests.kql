@@ -1,0 +1,8 @@
+// Uvicorn access lines. Run separately from the other panels.
+ContainerAppConsoleLogs_CL
+| where TimeGenerated > ago(30m)
+| extend path = extract(@'GET (/(health|version)) HTTP/', 1, Log_s),
+         status = toint(extract(@'HTTP/[0-9.]+" (\d{3})', 1, Log_s))
+| where isnotempty(path) and isnotnull(status)
+| summarize responses=count(), errors=countif(status >= 500) by bin(TimeGenerated, 1m), RevisionName_s, path, status
+| order by TimeGenerated asc

@@ -1,0 +1,5 @@
+ContainerAppConsoleLogs_CL
+| where TimeGenerated > ago(30m) and Log_s contains "GET /health HTTP/"
+| extend status = toint(extract(@'HTTP/[0-9.]+" (\d{3})', 1, Log_s))
+| summarize successes=countif(status == 200), failures=countif(status == 503) by bin(TimeGenerated, 1m), RevisionName_s
+| render timechart

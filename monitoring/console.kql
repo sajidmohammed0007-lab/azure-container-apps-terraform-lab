@@ -1,0 +1,5 @@
+ContainerAppConsoleLogs_CL
+| where TimeGenerated > ago(15m)
+| project TimeGenerated, RevisionName_s, Log_s
+| order by TimeGenerated desc
+| take 100

@@ -1,0 +1,153 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "extensions": {
+    "recommendations": [
+      "hashicorp.terraform",
+      "ms-python.python",
+      "ms-azuretools.vscode-docker",
+      "ms-vscode.powershell"
+    ]
+  },
+  "settings": {
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Development environment checks",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Check"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Python environment setup",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Setup"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "API tests",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Test"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Local readiness simulation",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Readiness"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Docker build and smoke tests",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Docker"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Terraform formatting check",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Format"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Terraform backend-disabled init",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Init"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Terraform validation",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Validate"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Private foundation plan - instructions only",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "PlanGuide"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Review latest foundation plan",
+        "type": "process",
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/tools/Local-Tasks.ps1",
+          "-Mode",
+          "Review"
+        ],
+        "problemMatcher": []
+      }
+    ]
+  }
+}
