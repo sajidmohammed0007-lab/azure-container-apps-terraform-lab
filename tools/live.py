@@ -12,7 +12,7 @@ from scope import cli
 
 REG = 'azurerm_container_registry.lab'
 MI = 'azurerm_user_assigned_identity.pull'
-ENV = 'azurerm_container_app_environment.lab'
+ENV = 'azapi_resource.environment'
 
 
 def session():

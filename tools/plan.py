@@ -1,17 +1,19 @@
 """Generate a foundation plan or inspect it without emitting plan contents."""
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import uuid
 
-from scope import PRIVATE, ROOT, account, cli, require
+from scope import ROUTE, PRIVATE, ROOT, account, cli, require
 
-TF = shutil.which('terraform.exe') or PRIVATE.parent / 'tools/terraform-1.16.6/terraform.exe'
+TF = shutil.which('terraform.exe') or Path(os.environ['LOCALAPPDATA']) / 'AzureLabs/tools/terraform-1.16.6/terraform.exe'
 STATE = PRIVATE / 'lab.tfstate'
 VARS = PRIVATE / 'foundation.tfvars'
+CLIENT = 'azurerm_container_app.client[0]'
 APP = 'azurerm_container_app.lab[0]'
 
 
@@ -21,7 +23,8 @@ def names(code):
         'azurerm_container_registry.lab': f'cr{code}lab',
         'azurerm_user_assigned_identity.pull': f'id-{code}-pull',
         'azurerm_log_analytics_workspace.lab': f'logs-{code}-lab',
-        'azurerm_container_app_environment.lab': f'env-{code}-lab',
+        'azapi_resource.environment': f'env-{code}-lab',
+        **({CLIENT: f'check-{code}-lab'} if ROUTE else {}),
         APP: f'app-{code}-lab',
     }
 
@@ -52,10 +55,19 @@ def initialise(a):
     require(tf(a, 'workspace', 'show').strip() == b'default', 'Unexpected workspace')
 
 
+def check_environment(after):
+    props = after['body']['properties']
+    require(after['type'] == 'Microsoft.App/managedEnvironments@2026-07-01'
+            and props['environmentMode'] == 'WorkloadProfiles'
+            and props['workloadProfiles'] == [dict(name='Consumption', workloadProfileType='Consumption')]
+            and props['appLogsConfiguration']['destination'] == 'log-analytics', 'Environment settings')
+
+
 def review(a, code, path):
     data = json.loads(tf(a, 'show', '-json', path))
     expected = names(code)
     expected.pop(APP)
+    expected.pop(CLIENT, None)
     rows = data['resource_changes']
     require(data['applyable'] and data['complete'] and not data.get('resource_drift')
             and len(rows) == 5 and {r['address'] for r in rows} == set(expected), 'Unexpected plan')
@@ -63,7 +75,7 @@ def review(a, code, path):
         after = r['change']['after']
         require(r['change']['actions'] == ['create'] and after['name'] == expected[r['address']]
                 and after['location'] == 'francecentral', 'Unexpected resource')
-        if r['type'] != 'azurerm_resource_group':
+        if r['type'] not in ('azurerm_resource_group', 'azapi_resource'):
             require(after['resource_group_name'] == expected['azurerm_resource_group.lab'], 'Wrong group')
         if r['type'] == 'azurerm_container_registry':
             require(after['sku'] == 'Basic' and after['admin_enabled'] is False
@@ -72,10 +84,8 @@ def review(a, code, path):
                     and after['role_assignment_mode'] == 'LegacyRegistryPermissions', 'Registry settings')
         if r['type'] == 'azurerm_log_analytics_workspace':
             require(after['sku'] == 'PerGB2018' and after['retention_in_days'] == 30, 'Workspace settings')
-        if r['type'] == 'azurerm_container_app_environment':
-            require(after['logs_destination'] == 'log-analytics' and len(after['workload_profile']) == 1
-                    and after['workload_profile'][0]['workload_profile_type'] == 'Consumption',
-                    'Environment settings')
+        if r['type'] == 'azapi_resource':
+            check_environment(after)
         print(r['address'], 'create')
     print('Foundation +5 / ~0 / -0')
 

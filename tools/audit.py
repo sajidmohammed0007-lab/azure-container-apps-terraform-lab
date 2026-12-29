@@ -15,7 +15,7 @@ for name in files:
             if '://' not in url and not (p.parent / url.split('#')[0]).exists():
                 raise SystemExit('Broken link in ' + name)
 for name, checks in {
-    'infra/main.tf': ['admin_enabled=false', 'anonymous_pull_enabled=false', 'sku="Basic"'],
+    'infra/main.tf': ['environmentMode="WorkloadProfiles"', 'workloadProfileType="Consumption"', 'admin_enabled=false', 'anonymous_pull_enabled=false', 'sku="Basic"'],
     'infra/provider.tf': ['prevent_deletion_if_contains_resources=true', 'resource_provider_registrations="none"'],
     'infra/app.tf': ['external_enabled=false', 'allow_insecure_connections=false', 'max_replicas=1',
                      'readiness-lab@\u0024{var.image_digest}'],

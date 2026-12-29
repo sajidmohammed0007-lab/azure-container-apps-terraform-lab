@@ -5,14 +5,15 @@ import sys
 import time
 import uuid
 
-from plan import APP, PRIVATE, STATE, context, names, require, tf
+from plan import CLIENT, APP, PRIVATE, STATE, context, names, require, tf
 from scope import cli
 
 TYPES = {
     'azurerm_container_registry.lab': 'Microsoft.ContainerRegistry/registries',
     'azurerm_user_assigned_identity.pull': 'Microsoft.ManagedIdentity/userAssignedIdentities',
     'azurerm_log_analytics_workspace.lab': 'Microsoft.OperationalInsights/workspaces',
-    'azurerm_container_app_environment.lab': 'Microsoft.App/managedEnvironments',
+    'azapi_resource.environment': 'Microsoft.App/managedEnvironments',
+    CLIENT: 'Microsoft.App/containerApps',
     APP: 'Microsoft.App/containerApps',
 }
 GROUP = 'azurerm_resource_group.lab'
@@ -22,7 +23,7 @@ def inventory(a, code):
     n = names(code)
     prefix = '/subscriptions/' + a['id']
     group = prefix + '/resourceGroups/' + n[GROUP]
-    ids = {k: f'{group}/providers/{t}/{n[k]}'.lower() for k, t in TYPES.items()}
+    ids = {k: f'{group}/providers/{t}/{n[k]}'.lower() for k, t in TYPES.items() if k in n}
     ids[GROUP] = group.lower()
     groups = cli('group', 'list', '--subscription', a['id'])
     items = cli('rest', '--method', 'get', '--url',
@@ -49,7 +50,7 @@ def inventory(a, code):
 def destroy(a, code, state):
     require(GROUP in state, 'Missing group')
     path = PRIVATE / ('destroy-' + uuid.uuid4().hex + '.tfplan')
-    variables = PRIVATE / ('app.tfvars.json' if APP in state else 'foundation.tfvars')
+    variables = PRIVATE / ('app.tfvars.json' if APP in state or CLIENT in state else 'foundation.tfvars')
     tf(a, 'plan', '-destroy', '-input=false', '-no-color', '-var-file=' + str(variables), '-out=' + str(path))
     data = json.loads(tf(a, 'show', '-json', path))
     rows = data['resource_changes']

@@ -62,6 +62,8 @@ The Windows wrappers use the installed Azure CLI Python runtime. They target a s
 
 For monitoring, run `& $py tools/observe.py baseline` and `& $py tools/probe.py baseline`. Use a new evidence label after each transition. The console helper uses the Azure CLI 2.82 transport and checks the exact app and environment domain. Inspect results even when the process exits successfully. A 404 is a failed route check. `--plan-only` on the rollout tool creates a preview. A normal invocation creates and verifies its own fresh saved plan.
 
+For a new run, confirm the effective mode is WorkloadProfiles with only Consumption before publishing. See the [routing comparison](connectivity.md). Never apply the provider change over existing managed infrastructure without reviewing state ownership and replacement effects.
+
 When Azure supplies an implicit profile, compare the live profile type and scaling limits. Reconcile only verified defaults with a privately reviewed refresh-only plan using the same backend. Never ignore other drift. During the exercise, a provider read returned null scaling intervals, no explicit traffic weights and an empty HTTP scheme. The comparison accepts only the declared defaults on the same one-replica app.
 
 Before teardown run `& $py tools/revoke.py` when the lab grant exists, then follow [cleanup](cleanup.md). Use `tools/verify_closure.py` and `tools/billing.py` after closure. The optional BillingChecks.ps1 registers two local read-only checks. It requires the original checkout and Windows sign-in to remain available.

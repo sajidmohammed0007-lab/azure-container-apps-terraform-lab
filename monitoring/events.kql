@@ -1,9 +1,9 @@
-ContainerAppSystemLogs
+ContainerAppSystemLogs_CL
 | where TimeGenerated > ago(30m)
-| extend category = case(Log has_any ("pull", "unauthorized", "manifest", "ErrImagePull", "ImagePullBackOff"), "image",
-                         Log contains "readiness", "readiness",
-                         Log has_any ("started", "starting", "created"), "startup",
-                         Log contains "revision", "revision", "other")
-| project TimeGenerated, RevisionName, category, Log
+| extend category = case(Log_s has_any ("pull", "unauthorized", "manifest", "ErrImagePull", "ImagePullBackOff"), "image",
+                         Log_s contains "readiness", "readiness",
+                         Log_s has_any ("started", "starting", "created"), "startup",
+                         Log_s contains "revision", "revision", "other")
+| project TimeGenerated, RevisionName_s, category, Log_s
 | order by TimeGenerated desc
 | take 150

@@ -77,16 +77,41 @@ resource "azurerm_log_analytics_workspace" "lab" {
   retention_in_days   = 30
 }
 
-resource "azurerm_container_app_environment" "lab" {
-  name                = "env-${var.lab_code}-lab"
-  resource_group_name = azurerm_resource_group.lab.name
-  location            = azurerm_resource_group.lab.location
-  logs_destination    = "log-analytics"
-  workload_profile {
-    name                  = "Consumption"
-    workload_profile_type = "Consumption"
+# The locked AzureRM environment resource does not expose environmentMode.
+resource "azapi_resource" "environment" {
+  type      = "Microsoft.App/managedEnvironments@2026-07-01"
+  name      = "env-${var.lab_code}-lab"
+  parent_id = azurerm_resource_group.lab.id
+  location  = azurerm_resource_group.lab.location
+  body = {
+    properties = {
+      environmentMode = "WorkloadProfiles"
+      workloadProfiles = [{
+        name                = "Consumption"
+        workloadProfileType = "Consumption"
+      }]
+      appLogsConfiguration = {
+        destination = "log-analytics"
+        logAnalyticsConfiguration = {
+          customerId = azurerm_log_analytics_workspace.lab.workspace_id
+        }
+      }
+    }
   }
-  log_analytics_workspace_id = azurerm_log_analytics_workspace.lab.id
+  sensitive_body = {
+    properties = {
+      appLogsConfiguration = {
+        logAnalyticsConfiguration = {
+          sharedKey = azurerm_log_analytics_workspace.lab.primary_shared_key
+        }
+      }
+    }
+  }
+  response_export_values = ["properties.defaultDomain", "properties.environmentMode"]
+  timeouts {
+    create = "12m"
+    delete = "30m"
+  }
 }
 
 output "login_server" {

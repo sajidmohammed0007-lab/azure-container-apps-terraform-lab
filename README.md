@@ -1,6 +1,6 @@
 # Azure Container Apps readiness lab
 
-A small FastAPI service demonstrates what a failed readiness check looks like and how to recover without changing the image. **Deployed to Azure, exercised and torn down.** Replica health recovered. Internal HTTPS returned 404 throughout the exercise. No cloud account is needed for the local exercise.
+A small FastAPI service demonstrates what a failed readiness check looks like and how to recover without changing the image. **Deployed to Azure, exercised and torn down.** The first exercise restored replica readiness but exposed an internal HTTPS 404. A [second deployment](docs/connectivity.md) reproduced the 404 and verified both endpoints over HTTPS from a separate client after the environment was rebuilt. No cloud account is needed for the local exercise.
 
 | Local and Azure loopback | Healthy | Fault injected | Restored |
 | --- | --- | --- | --- |
@@ -15,12 +15,13 @@ Terraform creates an empty registry before the application so the first revision
 
 | Evidence | Result |
 |---|---|
-| Live Terraform plan | Five foundation creates, one app create, two app updates and six deletes |
+| First exercise | Five foundation creates, one app create, two app updates and six deletes |
 | CI | API tests, smoke checks, provider validation and image build |
 | Cost model | About £0.21 for two hours under the normal assumptions, £0.42 for full overlap |
 | Runtime | Digest verified, registry-scoped pull, 16 observed health 503s in the final 100 console records |
-| Closure | Empty state and active inventory after about 35 minutes. One recoverable workspace. |
-| Open issues | Routed HTTPS, platform system logs, numeric core quota and final billing |
+| Connectivity retest | Internal HTTPS 200 on both paths, confirmed in API logs. System events and numeric quota available. |
+| Closure | Both sessions ended with empty state and active inventory. Each workspace was recoverable at its closure. |
+| Billing | About £0.39 modelled across both sessions. Final charges await posting. |
 
 [Measured results](docs/evidence-log.md) · [Incident timeline](docs/incident-report.md) · [Cost assumptions](docs/costs.md)
 
@@ -39,7 +40,7 @@ python -m venv .venv
 .venv/Scripts/python smoke.py
 ```
 
-Expect 15 passing tests (eight API and seven safety checks) and six responses matching the table. The smoke script starts and stops three loopback servers. The middle run loads `fixtures/not-ready.conf`. Only `LAB_READY=1` (the default) is healthy. Restoring that value requires a fresh process. To inspect the healthy API interactively run `.venv/Scripts/python -m uvicorn service:app --host 127.0.0.1 --port 8000` and open `http://127.0.0.1:8000/health`. Stop with Ctrl+C.
+Expect 22 passing tests (eight API and fourteen safety checks) and six responses matching the table. The smoke script starts and stops three loopback servers. The middle run loads `fixtures/not-ready.conf`. Only `LAB_READY=1` (the default) is healthy. Restoring that value requires a fresh process. To inspect the healthy API interactively run `.venv/Scripts/python -m uvicorn service:app --host 127.0.0.1 --port 8000` and open `http://127.0.0.1:8000/health`. Stop with Ctrl+C.
 
 ## Optional local checks
 
@@ -51,7 +52,7 @@ python container_smoke.py
 docker image rm readiness-lab:1.0.0-r2
 ```
 
-With Terraform 1.9 or later in the 1.x series and access to the HashiCorp registry, check the proposed configuration. The provider is pinned. No Azure credentials are required.
+With Terraform 1.9 or later in the 1.x series and access to the HashiCorp registry, check the proposed configuration. AzureRM 4.81.0 and AzAPI 2.14.0 are pinned. No Azure credentials are required.
 
 ```sh
 terraform fmt -check -recursive infra

@@ -3,7 +3,7 @@ resource "azurerm_container_app" "lab" {
   count                        = var.stage == "app" ? 1 : 0
   name                         = "app-${var.lab_code}-lab"
   resource_group_name          = azurerm_resource_group.lab.name
-  container_app_environment_id = azurerm_container_app_environment.lab.id
+  container_app_environment_id = azapi_resource.environment.id
   revision_mode                = "Single"
   workload_profile_name        = "Consumption"
 

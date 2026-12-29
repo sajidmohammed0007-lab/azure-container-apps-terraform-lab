@@ -42,3 +42,7 @@ Each row includes a full registry day and 10,000 requests. Assume one small imag
 ## Actual session
 
 The first-attempt window was 22:59:13 to 23:33:51 UTC on 28 December 2026. A full registry day, one active replica for the entire 35 minutes, 0.02 GB logs and 10,000 requests model to about £0.18 before contingency. These are hypothetical quantities. Cost Management returned zero daily rows at closure. There is no confirmed actual total. Separate read-only checks are scheduled for +24 and +48 hours. Review usage and the final statement after settlement. One deleted workspace remained recoverable.
+
+## Combined estimate · 29 December 2026
+
+The connectivity exercise ran from 00:12:52 to 01:06:22 UTC. Rounding both sessions up to 35 and 54 minutes and charging one and two replicas respectively throughout gives 143 replica-minutes. At £0.02052 per replica-hour, two full registry days, 0.04 GB ingestion and 20,000 requests, the model gives £0.049 + £0.254 + £0.084 + £0.006 ≈ **£0.39** before contingency. This example assumes no free allowance and uses illustrative volumes. It is neither a meter reading nor an upper bound. The combined spending limit was £3. Neither closure query returned posted charges. Compare both group ledgers with the final statement before reporting actual costs.

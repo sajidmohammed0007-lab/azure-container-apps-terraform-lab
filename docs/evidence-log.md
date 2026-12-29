@@ -1,4 +1,6 @@
-# Evidence index | 28 December 2026
+# Evidence index
+
+## Readiness exercise · 28 December 2026
 
 Codex executed the live operations with the project owner's authorisation. The owner previously reviewed account eligibility and policy. Counts and observations below were transcribed from private plans, activity events, CLI results, application probes and query exports. Raw material stays outside Git. No portal screenshots were collected.
 
@@ -23,3 +25,9 @@ Keep a private UTC ledger linking each saved plan, app configuration, console ch
 ## Access verification correction
 
 The first version of the publishing helper incorrectly allowed an empty quota result to skip the grant-list assertion. The creation receipt, corresponding successful Activity Log write, scoped identity comparison and checked assignment before revocation independently established the permission. The helper now verifies the grant regardless of quota reporting. The actual publisher was Owner.
+
+## Connectivity exercise · 29 December 2026
+
+The [controlled comparison](connectivity.md) used five foundation resources and two apps. Both apps used the same ACR-verified image and registry-scoped pull identity. The replacement environment delivered 39 console records, 35 system records, 13 request groups and 11 chart rows in one query sample. Two marked HTTPS requests matched two successful API requests. These are sample counts, not traffic totals.
+
+The temporary grant was revoked. The seven-delete plan partially completed before a provider timeout. A fresh three-delete plan completed cleanup. The lab had no remaining managed state, active groups, active resources or temporary grant. Its deleted workspace was recoverable. The fallback was removed and two read-only cost checks were scheduled.

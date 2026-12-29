@@ -45,3 +45,7 @@ The original eight service tests and five new closure guard tests passed. Hosted
 Trivy 0.77.0 flagged 87 high and two critical Debian package findings in the earlier local build, without fixed versions in the report. A pinned Alpine build reduced that to four high findings. Updating BusyBox and SQLite packages produced zero high or critical matches for OS or Python in the local revision tagged 1.0.0-r2. The scanner warned that the Alpine version was missing from its end-of-life list. Recheck support and rescan before distribution. The revised image passed the non-root three-start exercise without a host port. The API version remains 1.0.0.
 
 The later live phase and closure are recorded in the [evidence index](evidence-log.md). Two additional drift tests brought the local suite to 15.
+
+## Routing regression checks · 29 December 2026
+
+The suite now covers 22 cases including rejection of Express mode, dedicated compute and an unexpected logging destination. The configuration pins AzAPI 2.14.0 alongside AzureRM. The [live comparison](connectivity.md) explains why the effective mode must also be inspected after provisioning.

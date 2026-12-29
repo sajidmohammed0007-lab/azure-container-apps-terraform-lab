@@ -49,7 +49,7 @@ def collect(label):
                   *(p.get(k) for k in ['createdTime', 'active', 'trafficWeight', 'healthState', 'runningState', 'replicas']))
         (folder / 'revisions.json').write_text(json.dumps(revisions))
         (folder / 'app.json').write_text(json.dumps(app))
-    for table in ['ContainerAppSystemLogs', 'ContainerAppConsoleLogs_CL']:
+    for table in ['ContainerAppSystemLogs_CL', 'ContainerAppConsoleLogs_CL']:
         data = query(table + ' | getschema')
         columns = {x[0] for x in data['rows']}
         print(table, len(columns), 'columns')
